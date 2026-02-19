@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الـ 1800 سعرة</title>
+    <style>
+        /* كود الـ CSS هنا */
+        :root { --green: #2ecc71; --blue: #3498db; --red: #e74c3c; --dark: #2c3e50; --gold: #f1c40f; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background: #f0f2f5; direction: rtl; font-family: sans-serif; }
+        #welcome-screen { position: fixed; inset: 0; background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1542332213-31f87348057f?q=80&w=1000') center/cover; z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .welcome-card { text-align: center; color: white; padding: 20px; }
+        #congrats-screen, #reset-modal { position: fixed; inset: 0; z-index: 10001; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); }
+        .modal { background: white; width: 85%; max-width: 340px; border-radius: 20px; padding: 25px; text-align: center; }
+        .icon-box { font-size: 3em; margin-bottom: 10px; }
+        .app-container { width: 95%; max-width: 450px; margin: 15px auto; }
+        .stats-card { background: var(--dark); border-radius: 20px; padding: 20px; color: white; position: relative; text-align: center; margin-bottom: 20px; }
+        #day-count { font-size: 3.5em; font-weight: bold; color: var(--gold); display: block; }
+        .reset-trigger { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 8px; font-size: 0.8em; cursor: pointer; }
+        .food-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; font-size: 0.9em; }
+        .food-name { flex: 2; text-align: right; }
+        .food-qty { flex: 1; text-align: center; color: #666; }
+        .food-cal { flex: 1; text-align: left; font-weight: bold; color: var(--green); }
+        .meal-section { background: white; border-radius: 15px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .meal-bar { padding: 12px 15px; color: white; font-weight: bold; display: flex; justify-content: space-between; }
+        .breakfast { background: var(--green); }
+        .dinner { background: var(--blue); }
+        .check-label { display: flex; align-items: center; justify-content: center; padding: 15px; cursor: pointer; background: #fafafa; font-weight: bold; border-top: 1px solid #eee; }
+        .custom-check { width: 25px; height: 25px; border: 2px solid #ddd; border-radius: 6px; margin-left: 12px; position: relative; background: white; transition: 0.3s; }
+        input[type="checkbox"] { display: none; }
+        input[type="checkbox"]:checked + .custom-check { background: var(--green); border-color: var(--green); }
+        input[type="checkbox"]:checked + .custom-check::after { content: '✓'; color: white; position: absolute; left: 5px; top: -2px; font-weight: bold; font-size: 1.1em; }
+        #shopping-page { position: fixed; inset: 0; background: #f8fafc; z-index: 9999; display: none; overflow-y: auto; }
+        .shop-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: var(--dark); color: white; position: sticky; top: 0; }
+        .close-shop { background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 12px; border-radius: 8px; }
+        .shop-category-box { background: white; border-radius: 12px; padding: 15px; margin: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .category-title { color: var(--green); font-weight: bold; display: block; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .primary-btn { background: var(--green); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: bold; cursor: pointer; width: 100%; }
+        .shop-btn { background: var(--dark); color: white; border: none; width: 100%; padding: 15px; border-radius: 12px; font-weight: bold; margin-bottom: 20px; }
+        .flex-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .danger-btn { background: var(--red); color: white; border: none; border-radius: 10px; flex: 1; padding: 12px; font-weight: bold; }
+        .secondary-btn { background: #eee; color: var(--dark); border: none; border-radius: 10px; flex: 1; padding: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="welcome-screen">
+    <div class="welcome-card">
+        <h1>رمضان مبارك 🌙</h1>
+        <p>تحدي الالتزام بـ 1800 سعرة</p>
+        <button class="primary-btn pulse" onclick="startApp()">ابدأ التحدي الآن</button>
+    </div>
+</div>
+
+<div id="congrats-screen">
+    <div class="modal">
+        <div class="icon-box">🏆</div>
+        <h2>إنجاز رائع!</h2>
+        <p>تم تسجيل يوم جديد من الالتزام</p>
+        <button class="primary-btn" onclick="closeCongrats()">استمرار</button>
+    </div>
+</div>
+
+<div id="reset-modal">
+    <div class="modal">
+        <div class="icon-box warning">⚠️</div>
+        <h2>هل أنت متأكد؟</h2>
+        <p>سيتم حذف جميع التقدم والبدء من جديد.</p>
+        <div class="flex-buttons">
+            <button class="secondary-btn" onclick="hideReset()">إلغاء</button>
+            <button class="danger-btn" onclick="confirmReset()">تصفير</button>
+        </div>
+    </div>
+</div>
+
+<div id="shopping-page">
+    <div class="shop-header">
+        <h3>🛒 قائمة التسوق الأسبوعية</h3>
+        <button class="close-shop" onclick="toggleShop()">✕ عودة</button>
+    </div>
+    <div id="shopping-list-content"></div>
+</div>
+
+<div class="app-container" id="main-app" style="display: none;">
+    <div class="stats-card">
+        <div class="reset-trigger" onclick="showReset()">تصفير ↺</div>
+        <div class="stats-info">
+            <span class="label">أيام الالتزام</span>
+            <span id="day-count">0</span>
+            <span id="rank-badge">مبتدئ 🌱</span>
+        </div>
+    </div>
+
+    <div class="meal-section">
+        <div class="meal-bar breakfast"><span>1️⃣ وجبة الإفطار</span><span class="cal-tag">960 سعرة</span></div>
+        <div id="breakfast-list"></div>
+        <label class="check-label"><input type="checkbox" id="check1" onchange="checkDone()"><div class="custom-check"></div><span>أنهيت وجبة الإفطار</span></label>
+    </div>
+
+    <div class="meal-section">
+        <div class="meal-bar dinner"><span>2️⃣ وجبة السهرة</span><span class="cal-tag">840 سعرة</span></div>
+        <div id="dinner-list"></div>
+        <label class="check-label"><input type="checkbox" id="check2" onchange="checkDone()"><div class="custom-check"></div><span>أنهيت وجبة السهرة</span></label>
+    </div>
+
+    <button class="shop-btn" onclick="toggleShop()">🛒 عرض المشتريات الأسبوعية</button>
+</div>
+
+<script>
+/* كود الـ JavaScript هنا */
+const appData = {
+    meals: {
+        breakfast: [
+            {n:"تمر", q:"3 حبات", c:84}, {n:"صدور دجاج", q:"250 جم", c:412},
+            {n:"شوفان", q:"80 جم", c:300}, {n:"أفوكادو", q:"60 جم", c:96},
+            {n:"طماطم", q:"150 جم", c:27}, {n:"جزر", q:"100 جم", c:41}
+        ],
+        dinner: [
+            {n:"بيض مسلوق", q:"3 حبات", c:215}, {n:"شوفان", q:"114 جم", c:433},
+            {n:"أفوكادو", q:"87 جم", c:140}, {n:"خيار", q:"200 جم", c:30},
+            {n:"خس", q:"150 جم", c:22}
+        ]
+    },
+    shopping: [
+        { cat: "البروتينات 🍗", items: [{n:"صدور دجاج", q:"1.75 كيلو"}, {n:"بيض طازج", q:"21 حبة"}] },
+        { cat: "الحبوب والدهون 🥣", items: [{n:"شوفان كامل", q:"1.4 كيلو"}, {n:"تمر سكري", q:"210 جرام"}, {n:"أفوكادو", q:"1 كيلو"}] },
+        { cat: "الخضروات 🥗", items: [{n:"طماطم وجزر", q:"2 كيلو"}, {n:"خيار وخس", q:"2 كيلو"}] }
+    ]
+};
+
+let count = parseInt(localStorage.getItem('ramadan_final_github')) || 0;
+
+function startApp() { document.getElementById('welcome-screen').style.display = 'none'; document.getElementById('main-app').style.display = 'block'; render(); }
+function render() {
+    document.getElementById('day-count').innerText = count;
+    const renderMeal = (list, targetId) => {
+        document.getElementById(targetId).innerHTML = list.map(f => `<div class="food-item"><span class="food-name">${f.n}</span><span class="food-qty">${f.q}</span><span class="food-cal">${f.c} سعرة</span></div>`).join('');
+    };
+    renderMeal(appData.meals.breakfast, 'breakfast-list');
+    renderMeal(appData.meals.dinner, 'dinner-list');
+    document.getElementById('shopping-list-content').innerHTML = appData.shopping.map(g => `<div class="shop-category-box"><span class="category-title">${g.cat}</span>${g.items.map(i => `<div class="food-item"><span>${i.n}</span><b>${i.q}</b></div>`).join('')}</div>`).join('');
+    updateBadge();
+}
+function checkDone() {
+    if(document.getElementById('check1').checked && document.getElementById('check2').checked) {
+        count++; localStorage.setItem('ramadan_final_github', count); render();
+        setTimeout(() => { document.getElementById('congrats-screen').style.display = 'flex'; }, 300);
+    }
+}
+function updateBadge() {
+    let b = "مبتدئ 🌱"; if(count >= 10) b = "ملتزم ⚡"; if(count >= 20) b = "وحش 🔥"; if(count >= 30) b = "أسطورة 👑";
+    document.getElementById('rank-badge').innerText = b;
+}
+function closeCongrats() { document.getElementById('congrats-screen').style.display = 'none'; document.getElementById('check1').checked = false; document.getElementById('check2').checked = false; }
+function toggleShop() { const s = document.getElementById('shopping-page'); s.style.display = (s.style.display === 'block') ? 'none' : 'block'; }
+function showReset() { document.getElementById('reset-modal').style.display = 'flex'; }
+function hideReset() { document.getElementById('reset-modal').style.display = 'none'; }
+function confirmReset() { count = 0; localStorage.setItem('ramadan_final_github', 0); render(); hideReset(); }
+</script>
+
+</body>
+</html>
